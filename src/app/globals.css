@@ -1,0 +1,407 @@
+@import "tailwindcss";
+
+@theme {
+  --color-crema: #f7f2e7;
+  --color-crema-alta: #efe6d5;
+  --color-crema-baja: #e4d8c2;
+  --color-tinta: #14211b;
+  --color-tinta-suave: #4a5b53;
+  --color-bosque: #0f3d2e;
+  --color-bosque-oscuro: #092a20;
+  --color-musgo: #1e6f5c;
+  --color-ambar: #e0a03c;
+  --color-ambar-claro: #f3cf8e;
+  --color-arcilla: #c1502e;
+  --color-noche: #0f2338;
+  --color-noche-alta: #16304a;
+  --color-placa: #24313d;
+  --color-verde: #2fa36b;
+  --color-hueso: #fbf7ee;
+
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
+  --font-texto: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-crema);
+    color: var(--color-tinta);
+    font-family: var(--font-texto);
+    /* Nada de scroll horizontal (regla 8). `clip` no rompe el sticky de la cabecera. */
+    overflow-x: clip;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(60rem 40rem at 12% -10%, rgba(224, 160, 60, 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at 92% 4%, rgba(30, 111, 92, 0.14), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  /* Capa de grano (SVG embebido, sin peticiones extra). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+}
+
+@layer utilities {
+  /* Contenedores que nunca deben empujar el ancho */
+  .ajustado {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .encoge {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cifra {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .truncar {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* La página se desliza en horizontal para cambiar de pestaña:
+     el navegador no debe interpretar ese gesto como "atrás". */
+  .pagina-deslizable {
+    touch-action: pan-y;
+  }
+
+  .sombra-suave {
+    box-shadow: 0 18px 44px -28px rgba(15, 61, 46, 0.55);
+  }
+
+  .sombra-ficha {
+    box-shadow: 0 26px 60px -34px rgba(9, 42, 32, 0.7);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Animaciones                                                         */
+/* ------------------------------------------------------------------ */
+@keyframes kenburns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.kenburns {
+  animation: kenburns 22s ease-in-out infinite alternate;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee {
+  animation: marquee 34s linear infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 160, 60, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(224, 160, 60, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(224, 160, 60, 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.toast-in {
+  animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pay-track {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.pay-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: pay-track 2.6s ease-in-out infinite;
+}
+
+@keyframes line-mask {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.line-mask {
+  transform-origin: left center;
+  animation: line-mask 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.float-soft {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ficha vertical del negocio (panel al deslizar)                      */
+/* ------------------------------------------------------------------ */
+/* Entrada: el nombre parpadea 3 veces y luego se entra en la aplicación. */
+@keyframes splash-parpadeo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  12%,
+  37%,
+  62% {
+    opacity: 0.08;
+  }
+  25%,
+  50%,
+  75% {
+    opacity: 1;
+  }
+}
+
+.splash-nombre {
+  animation: splash-parpadeo 1.9s ease-in-out 1 both;
+}
+
+/* Toque de Guinea Ecuatorial: una cinta fina con los colores de la bandera. */
+.cinta-bandera {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #3e9a00 0%,
+    #3e9a00 33.3%,
+    #ffffff 33.3%,
+    #ffffff 66.6%,
+    #e32118 66.6%,
+    #e32118 100%
+  );
+}
+
+.deslizable {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  border-radius: var(--radius-card);
+}
+
+.deslizable-fondo {
+  position: relative;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: transform;
+}
+
+.deslizable.abierto .deslizable-fondo {
+  position: absolute;
+  inset: 0;
+  transform: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deslizable-panel {
+  position: relative;
+  display: none;
+  width: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.deslizable.abierto .deslizable-panel {
+  display: block;
+}
+
+.bg-noche {
+  background: linear-gradient(170deg, var(--color-noche-alta) 0%, var(--color-noche) 100%);
+}
+
+.bg-placa {
+  background: var(--color-placa);
+}
+
+.bg-verde {
+  background: var(--color-verde);
+}
+
+.ficha-nombre {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: white;
+  text-align: center;
+  font-size: clamp(1.15rem, 4.6vw, 1.6rem);
+  line-height: 1.15;
+}
+
+.ficha-foto {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  border: 3px solid var(--color-ambar);
+  object-fit: cover;
+  box-shadow: 0 0 0 5px rgba(224, 160, 60, 0.18), 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+.ficha-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.ficha-placa {
+  background: var(--color-placa);
+  border-radius: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ficha-barra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.6rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Barra de pago y estados                                             */
+/* ------------------------------------------------------------------ */
+.barra-pago {
+  position: relative;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(20, 33, 27, 0.12);
+}
+
+.barra-pago > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-ambar), var(--color-arcilla));
+}
+
+.caja-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 33, 27, 0.25) transparent;
+}
+
+.caja-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.caja-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 33, 27, 0.22);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
